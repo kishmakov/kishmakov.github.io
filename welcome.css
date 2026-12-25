@@ -91,6 +91,10 @@ div.cell {
     overflow: hidden;
 }
 
+#left-column {
+    padding-left: 120px;
+}
+
 #header {
     height: 50px;
     /*background: gray;*/
@@ -103,6 +107,10 @@ div.cell {
 
 
 /* table */
+
+table.sparse {
+    margin-left: -10px; /* align cell text with the column's left edge */
+}
 
 table.sparse td {
     font-family: arial, times;
@@ -141,7 +149,8 @@ p.gray {
 /* Pictures */
 
 .photo {
-    padding: 10px;
+    display: block;
+    padding: 20px 0 10px 0;
 }
 
 .logo {
