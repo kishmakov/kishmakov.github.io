@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coding agent availability</title>
+  <meta name="description" content="Compare coding agent availability by country and see the combined nominal and PPP GDP of countries with restricted access.">
+  <link rel="icon" href="icons/atlas.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script defer src="gdp.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+    <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" stroke-width="2.2"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M5.5 12h.1m12.8 0h.1"/></symbol>
+    <symbol id="coins" viewBox="0 0 24 24"><ellipse cx="9" cy="5.5" rx="7" ry="3"/><path d="M2 5.5v9C2 16.4 5 18 9 18M16 5.5V8M2 10c0 1.8 3.2 3.1 6 3.1"/><ellipse cx="16" cy="13" rx="6" ry="2.7"/><path d="M10 13v5c0 3.9 12 3.9 12 0v-5"/></symbol>
+    <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+  </svg>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Coding agent availability</h1>
+        <p>Select coding agents to highlight countries where they’re unavailable.</p>
+      </div>
+      <div class="switch" role="group" aria-label="View">
+        <button aria-pressed="true" id="map-view"><svg><use href="#map"/></svg>Map</button>
+        <button aria-pressed="false" id="list-view"><svg><use href="#list"/></svg>List</button>
+      </div>
+    </div>
+    <noscript>This map requires JavaScript. Enable it to compare agents.</noscript>
+    <div class="dashboard">
+      <section class="card visual" aria-label="Country coverage">
+        <div id="map-panel">
+          <svg id="atlas" viewBox="0 0 1000 465" role="img" aria-label="World map of coding agent restrictions. The list view provides country details."></svg>
+          <p id="map-status" role="status">Loading map…</p>
+          <div class="zoom" hidden>
+            <div>
+              <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+              <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+            </div>
+            <button id="reset" aria-label="Reset map" title="Reset map"><svg><use href="#fit"/></svg></button>
+          </div>
+          <div id="tooltip" hidden></div>
+        </div>
+        <div id="list-panel" hidden>
+          <div class="search"><input id="search" type="search" placeholder="Search countries" aria-label="Search countries"><span id="results"></span></div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Country</th><th>Unavailable agents</th><th>Nominal GDP</th><th>GDP (PPP)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i></i>No restriction shown</span>
+          <span><i class="partial"></i>Some unavailable</span>
+          <span><i class="full"></i>All unavailable</span>
+        </div>
+      </section>
+      <section class="card filters" aria-labelledby="agents-title">
+        <div class="filter-head">
+          <h2 id="agents-title">Coding agents</h2>
+          <button id="toggle">Select all</button>
+        </div>
+        <div id="agents"></div>
+      </section>
+    </div>
+    <section class="card totals" aria-label="Countries where at least one selected agent is unavailable" aria-live="polite">
+      <div>
+        <h2><svg><use href="#globe"/></svg>Affected countries</h2>
+        <div class="figure"><strong id="count">0</strong><span id="of"></span></div>
+        <p id="distribution">0 partially · 0 fully restricted</p>
+      </div>
+      <div>
+        <h2><svg><use href="#cash"/></svg>Nominal GDP</h2>
+        <div class="figure"><strong id="nominal">$0</strong></div>
+        <p><b id="nominal-share">0.00%</b> of world nominal GDP</p>
+      </div>
+      <div>
+        <h2><svg><use href="#coins"/></svg>GDP (PPP)</h2>
+        <div class="figure"><strong id="ppp">Int$0</strong></div>
+        <p><b id="ppp-share">0.00%</b> of world GDP (PPP)</p>
+      </div>
+    </section>
+    <footer>
+      <time datetime="2026-12-28">Updated Dec 28, 2026</time>
+      <button id="sources"><svg><use href="#book"/></svg>Data sources</button>
+    </footer>
+  </main>
+  <dialog aria-labelledby="sources-title">
+    <form method="dialog"><h2 id="sources-title">Data sources</h2><button aria-label="Close">×</button></form>
+    <h3>Coverage</h3>
+    <ul>
+      <li><a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories">OpenAI Codex</a></li>
+      <li><a href="https://www.anthropic.com/legal/supported-regions">Anthropic Claude Code</a></li>
+      <li><a href="https://antigravity.google/docs/faq/#geographical-availability">Google Gemini CLI &amp; Antigravity</a></li>
+      <li><a href="https://spacexsi.com/legal/terms-of-service">SpaceX Grok</a></li>
+      <li><a href="https://forum.cursor.com/t/cursor-ssh-keeps-downloading-vscode-server/158596">Cursor</a></li>
+      <li><a href="https://legal.mistral.ai/documents/Commercial%20Terms%20of%20Service.pdf">Mistral Code</a></li>
+    </ul>
+    <h3>Economics</h3>
+    <ul>
+      <li><a href="https://www.imf.org/external/datamapper/datasets/WEO">IMF World Economic Outlook, October 2026</a></li>
+    </ul>
+  </dialog>
+</body>
+</html>

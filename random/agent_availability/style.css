@@ -1,0 +1,287 @@
+@font-face {
+  font-family: Inter;
+  src: url("vendor/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #152238;
+  --muted: #5d6d83;
+  --line: #dce3eb;
+  --blue: #2259d9;
+  --land: #afc1d2;
+  --partial: #f7ae42;
+  --full: #eb5456;
+}
+* { box-sizing: border-box; }
+[hidden], .symbols { display: none !important; }
+body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: #f7f9fc; }
+button, input { font: inherit; color: inherit; }
+button { background: transparent; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 550; }
+button:hover, a { color: var(--blue); }
+:focus-visible { outline: 3px solid #6394ff; outline-offset: 3px; }
+button svg, h2 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; flex: none; }
+.wrap { width: min(1320px, 91%); margin: auto; }
+.intro, .filter-head, dialog form, .search, footer { display: flex; align-items: center; justify-content: space-between; }
+.intro { padding: 34px 0 25px; gap: 16px; align-items: flex-end; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(30px, 2.8vw, 40px); letter-spacing: -.046em; font-weight: 700; line-height: 1.18; }
+.intro p { margin-top: 9px; font-size: 16px; color: var(--muted); }
+.switch { display: flex; border: 1px solid var(--line); background: #edf1f6; padding: 3px; border-radius: 10px; color: var(--muted); }
+.switch button { font-size: 13px; padding: 7px 16px; border-radius: 7px; }
+.switch button[aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 4px #13275026; }
+.switch svg { width: 16px; height: 16px; }
+.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) clamp(308px, 25vw, 355px); gap: 20px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 2px 4px #10234306; }
+.visual { overflow: hidden; display: flex; flex-direction: column; }
+#map-panel, #list-panel { position: relative; flex: 1; }
+#map-panel { background: #eaf3fb; overflow: hidden; }
+#map-status { position: absolute; inset: 0; display: grid; place-content: center; padding: 20px; text-align: center; color: var(--muted); }
+#atlas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#atlas:active { cursor: grabbing; }
+.grid { fill: none; stroke: #d6e5f0; stroke-width: .85; }
+.land { fill: var(--land); stroke: white; stroke-width: .62; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.land.active { fill: #7395b6; }
+.land.partial, .partial { fill: var(--partial); background: var(--partial); }
+.land.full, .full { fill: var(--full); background: var(--full); }
+.land.active { stroke: #334b68; stroke-width: 1.15; }
+.marker { stroke: #fff; stroke-width: .8; }
+.ocean { fill: #81a0bc; font: italic 13px Georgia, serif; letter-spacing: 2px; text-anchor: middle; pointer-events: none; }
+.zoom { position: absolute; left: 16px; bottom: 16px; display: grid; gap: 8px; }
+.zoom div, #reset { background: white; border: 1px solid #d5dfe9; border-radius: 8px; box-shadow: 0 1px 4px #25446716; }
+.zoom button { display: flex; width: 35px; height: 35px; }
+.zoom button:disabled { color: #a8b2c1; cursor: default; }
+#zoom-in { border-bottom: 1px solid var(--line); }
+#reset { width: 37px; height: 37px; }
+#tooltip { position: absolute; pointer-events: none; background: #122239f5; color: #f8fbff; padding: 12px 14px; border-radius: 9px; box-shadow: 0 4px 15px #12243d26; max-width: min(270px, 90%); font-size: 12px; }
+#tooltip strong { display: block; font-size: 15px; }
+#tooltip p { margin-top: 4px; }
+#tooltip p:last-child { color: #c7d5e8; }
+.legend { display: flex; justify-content: center; gap: clamp(18px, 3vw, 50px); padding: 17px 8px; font-size: 13px; color: #42546a; border-top: 1px solid var(--line); }
+.legend span { display: flex; align-items: center; gap: 8px; }
+i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--land); flex: none; }
+.filters { display: flex; flex-direction: column; padding: 0 22px 5px; }
+.filter-head { min-height: 62px; border-bottom: 1px solid var(--line); }
+h2 { font-size: 18px; letter-spacing: -.45px; font-weight: 650; }
+#toggle { color: var(--blue); font-size: 13px; padding: 6px 0; }
+#toggle:hover { text-decoration: underline; }
+#agents { flex: 1; display: grid; grid-template-rows: repeat(6, 1fr); }
+label { display: flex; gap: 14px; cursor: pointer; align-items: center; min-height: clamp(63px, 4.9vw, 72px); }
+label + label { border-top: 1px solid #e9edf3; }
+label img { width: 27px; height: 27px; }
+label span { font-size: 15px; font-weight: 610; letter-spacing: -.25px; line-height: 1.35; }
+label small { display: block; font-size: 12px; font-weight: 430; color: var(--muted); margin-top: 3px; letter-spacing: 0; }
+label:hover span, label:has(:checked) span { color: var(--blue); }
+input[type=checkbox] { appearance: none; cursor: pointer; margin: 0 0 0 auto; width: 20px; height: 20px; flex: none; border: 1.6px solid #adbbcd; border-radius: 5px; display: grid; place-items: center; }
+label:hover input { border-color: var(--blue); }
+input:checked { background: var(--blue); border-color: var(--blue); }
+input:checked::after { content: ""; width: 5px; height: 10px; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.totals { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 23px 0; }
+.totals > div { padding: 0 clamp(22px, 2.45vw, 38px); }
+.totals > div + div { border-left: 1px solid var(--line); }
+.totals h2 { display: flex; align-items: center; gap: 9px; color: #40526a; font-size: 14px; letter-spacing: -.1px; font-weight: 560; }
+.totals svg { color: var(--blue); width: 20px; height: 20px; }
+.figure { display: flex; align-items: baseline; margin: 9px 0 5px; gap: 8px; line-height: 1.2; }
+.figure strong { font-weight: 650; letter-spacing: -.045em; font-size: clamp(27px, 2.4vw, 36px); }
+.figure span { font-size: 17px; color: var(--muted); }
+.totals p { color: var(--muted); font-size: 13px; }
+.totals b { color: var(--blue); font-weight: 620; }
+footer { flex-wrap: wrap; gap: 8px; margin: 18px 0 32px; font-size: 13px; }
+time { color: var(--muted); }
+#list-panel { display: flex; flex-direction: column; min-height: 0; contain: size; }
+.search { padding: 12px 16px; color: var(--muted); font-size: 13px; }
+.search input { border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; width: min(58%, 290px); }
+.scroll { height: 0; flex: 1; overflow: auto; }
+table { width: 100%; border-spacing: 0; font-size: 13px; text-align: left; }
+th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: #f3f7fb; font-weight: 580; }
+td:first-child { font-weight: 550; }
+td i { margin-right: 8px; }
+td:nth-child(n+3), th:nth-child(n+3) { text-align: right; white-space: nowrap; }
+dialog { color: var(--ink); width: min(420px, 95vw); max-height: 85dvh; border: none; border-radius: 15px; padding: 24px 28px; line-height: 1.65; }
+dialog::backdrop { background: #0e203a60; }
+dialog ul { margin: 8px 0 0; padding: 0; list-style: none; }
+dialog li { margin: 6px 0; }
+dialog h3 { margin: 18px 0 0; }
+dialog button { width: 32px; height: 32px; font-size: 24px; }
+@media (max-width: 1050px) {
+  .wrap { width: 95%; }
+  .dashboard { gap: 14px; grid-template-columns: minmax(0, 1fr) 283px; }
+  .filters { padding-inline: 16px; }
+  label { gap: 10px; min-height: 58px; }
+  label span { font-size: 14px; }
+  .legend { font-size: 12px; gap: 16px; }
+  .totals > div { padding-inline: 16px; }
+}
+@media (max-width: 825px) {
+  .wrap { width: 92%; }
+  .intro { padding: 23px 0 18px; }
+  .intro p { font-size: 14px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .visual { height: calc(45vw + 64px); min-height: 286px; }
+  .filter-head { min-height: 48px; }
+  #agents { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); column-gap: 26px; }
+  label:nth-child(2) { border: 0; }
+  .totals { margin-top: 14px; }
+  .totals h2 { font-size: 13px; }
+  .totals p { font-size: 12px; }
+  .figure strong { font-size: 24px; }
+}
+@media (max-width: 650px) {
+  .intro { display: block; padding-bottom: 12px; }
+  .switch { width: fit-content; margin-top: 15px; }
+  .switch button { padding: 5px 12px; }
+  h1 { font-size: 27px; }
+  .legend { font-size: 10px; gap: 10px; padding: 12px 7px; }
+  .legend span { gap: 4px; }
+  i { width: 9px; height: 9px; border-radius: 2px; }
+  .zoom { bottom: 7px; left: 7px; grid-auto-flow: column; }
+  .zoom div { display: flex; }
+  .zoom button { width: 30px; height: 29px; }
+  #reset { width: 32px; height: 31px; }
+  #zoom-in { border: none; border-right: 1px solid var(--line); }
+  .filters { padding-inline: 12px; }
+  #agents { column-gap: 18px; }
+  label { gap: 7px; min-height: 64px; }
+  label img { width: 21px; height: 21px; }
+  label span { font-size: 12px; }
+  label small { font-size: 11px; }
+  input[type=checkbox] { width: 17px; height: 17px; }
+  .totals { display: block; padding: 0 14px; }
+  .totals > div { display: grid; grid-template-columns: auto auto; padding: 13px 0; align-items: center; }
+  .totals > div + div { border-left: none; border-top: 1px solid var(--line); }
+  .figure { margin: 0; justify-content: end; gap: 4px; }
+  .figure strong { font-size: 21px; }
+  .figure span { font-size: 14px; }
+  .totals p { grid-column: 1/-1; text-align: right; margin-top: 3px; }
+  td, th { padding: 8px; font-size: 11px; }
+}
+@media (max-width: 370px) {
+  .legend { font-size: 9px; gap: 6px; }
+  label img { display: none; }
+  .totals h2 { font-size: 12px; }
+}
+@media (forced-colors: active) {
+  input[type=checkbox] { appearance: auto; }
+  input:checked::after { content: none; }
+}
+
+/*! LobeHub agent icons
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+/*! Inter font
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
