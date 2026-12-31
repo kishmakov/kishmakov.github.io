@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="300">
+    <title>HereYouGo status</title>
+    <link rel="stylesheet" href="../welcome.css">
+    <link rel="icon" href="../favicon.ico">
+    <style>
+        body {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            text-align: center;
+            font: 20px/1.5 Helvetica, sans-serif;
+        }
+
+        output::before {
+            content: "";
+            display: inline-block;
+            width: .75em;
+            height: .75em;
+            margin-right: .5em;
+            border-radius: 50%;
+            background: #888;
+        }
+
+        .healthy::before { background: #16823c; }
+        .error::before { background: #ce3030; }
+        time { display: block; margin-top: .75em; font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>HereYouGo status</h1>
+        <output>Checking…</output>
+        <time></time>
+    </main>
+    <script type="module">
+        const result = document.querySelector("output");
+        const time = document.querySelector("time");
+        const runs = "https://api.github.com/repos/kishmakov/kishmakov.github.io/actions/workflows/hyg-health.yml/runs";
+        const get = async url => (await fetch(url, { signal: AbortSignal.timeout(5000) })).json();
+        try {
+            const [run] = (await get(runs + "?status=completed&per_page=1")).workflow_runs;
+            const [job] = (await get(run.jobs_url)).jobs;
+            const check = job.steps.find(step => /^HTTP \d{3}$/.test(step.name) && step.conclusion === "success");
+            const checked = new Date(check.started_at);
+            time.dateTime = check.started_at;
+            time.textContent = "Checked " + checked.toLocaleString();
+            const status = check.name === "HTTP 000" ? "Unreachable" : check.name;
+            result.textContent = Date.now() - checked > 30 * 60 * 1000 ? "Check is stale :(" : status;
+            result.className = result.textContent === "HTTP 200" ? "healthy" : "error";
+        } catch {
+            result.textContent = "Status unavailable";
+            result.className = "error";
+        }
+    </script>
+</body>
+</html>
