@@ -27,18 +27,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main repo
+      - name: Checkout site
         uses: actions/checkout@v4
-      - name: Checkout shortcut-explorer
-        uses: actions/checkout@v4
-        with:
-          repository: kishmakov/shortcut-explorer
-          path: shortcut-explorer
-      - name: Checkout mojo-at-jetbrains
-        uses: actions/checkout@v4
-        with:
-          repository: kishmakov/mojo-at-jetbrains
-          path: mojo-at-jetbrains
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact
