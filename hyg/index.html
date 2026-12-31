@@ -28,7 +28,6 @@
 
         .healthy::before { background: #16823c; }
         .error::before { background: #ce3030; }
-        time { display: block; margin-top: .75em; font-size: 14px; color: #555; }
 
         main { min-width: 0; padding: 1em; }
         ol {
@@ -49,7 +48,13 @@
         .keyword { color: #8637a8; }
         .function { color: #1459a6; }
         .string { color: #157042; }
-        h2 { margin-bottom: .25em; }
+        .status {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: .75em;
+        }
+        .status h2 { margin: 0; }
     </style>
 </head>
 <body>
@@ -63,27 +68,20 @@
 <span class="function">telegram</span>(<span class="string">"notification-id"</span>, <span class="string">"Training finished"</span>)</code></pre>
             </li>
         </ol>
-        <h2>Status</h2>
-        <output>Checking…</output>
-        <time></time>
+        <section class="status">
+            <h2>Status:</h2>
+            <output>Checking…</output>
+        </section>
     </main>
     <script type="module">
         const result = document.querySelector("output");
-        const time = document.querySelector("time");
-        const runs = "https://api.github.com/repos/kishmakov/kishmakov.github.io/actions/workflows/hyg-health.yml/runs";
-        const get = async url => (await fetch(url, { signal: AbortSignal.timeout(5000) })).json();
         try {
-            const [run] = (await get(runs + "?status=completed&per_page=1")).workflow_runs;
-            const [job] = (await get(run.jobs_url)).jobs;
-            const check = job.steps.find(step => /^HTTP \d{3}$/.test(step.name) && step.conclusion === "success");
-            const checked = new Date(check.started_at);
-            time.dateTime = check.started_at;
-            time.textContent = "Checked " + checked.toLocaleString();
-            const status = check.name === "HTTP 000" ? "Unreachable" : check.name;
-            result.textContent = Date.now() - checked >= 5 * 60 * 60 * 1000 ? "Check is stale :(" : status;
-            result.className = result.textContent === "HTTP 200" ? "healthy" : "error";
+            const response = await fetch(atob("aHR0cHM6Ly8xMzYtMTE0LTItMTk3LnNzbGlwLmlvOjg0NDMvc3RhdHVz"), { cache: "no-store", signal: AbortSignal.timeout(5000) });
+            const ok = response.ok && (await response.json()).status === "ok";
+            result.textContent = ok ? "Online" : "Offline";
+            result.className = ok ? "healthy" : "error";
         } catch {
-            result.textContent = "Status unavailable";
+            result.textContent = "Offline";
             result.className = "error";
         }
     </script>
